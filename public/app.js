@@ -5,8 +5,8 @@ const PROF=['IT маманы','Кәсіпкер','Инженер','Дәріге�
 const ST={sent:['Жіберілді',''],accepted:['Маман қабылдады','warn'],confirmed:['Күні бекітілді','ok'],completed:['Өтті','ok'],declined:['Маман бас тартты','bad'],cancelled:['Бас тартылды','bad']};
 const AP={pending:'Мектеп рұқсатын күтуде',approved:'Мектеп рұқсат берді',rejected:'Мектеп рұқсат бермеді',not_required:'Мектеп рұқсаты талап етілмейді'};
 let token=localStorage.getItem('gc_token'),me=null;
-const fmt=s=>s?new Date(s).toLocaleString('kk-KZ',{dateStyle:'medium',timeStyle:'short'}):'';
-function toast(m,err){const t=document.getElementById('toast');t.textContent=m;t.className='show'+(err?' err':'');clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',3500)}
+const fmt=s=>s?new Date(s).toLocaleString(lang==='ru'?'ru-RU':'kk-KZ',{dateStyle:'medium',timeStyle:'short'}):'';
+function toast(m,err){const t=document.getElementById('toast');t.textContent=tr(m);t.className='show'+(err?' err':'');clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',3500)}
 async function api(p,m='GET',b){
   const r=await fetch('/api'+p,{method:m,headers:{'Content-Type':'application/json','x-token':token||''},body:b?JSON.stringify(b):undefined});
   const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Қате орын алды');return d;
@@ -16,7 +16,7 @@ function nav(){
   const L=[['#/','Басты'],['#/students','Оқушыларға'],['#/catalog','Каталог']];
   if(me)L.push([home(),{teacher:'Мұғалім кабинеті',expert:'Маман кабинеті',admin:'Әкімші'}[me.role]]);
   document.getElementById('nav').innerHTML=L.map(([h,t])=>`<a href="${h}" class="${location.hash===h?'on':''}">${t}</a>`).join('')+
-    (me?'<button data-a="out">Шығу</button>':'<a href="#/login">Кіру</a>');
+    (me?'<button data-a="out">Шығу</button>':'<a href="#/login">Кіру</a>')+`<button data-a="lang">${lang==='ru'?'ҚАЗ':'РУС'}</button>`;
 }
 const need=role=>{if(!me){location.hash='#/login';return false}if(role&&me.role!==role){location.hash=home();return false}return true};
 const badge=(t,c='')=>`<span class="badge ${c}">${esc(t)}</span>`;
@@ -39,11 +39,11 @@ students(){return `<h1>Оқушыларға</h1><p>Оқушылар платфо
  <div class="card tint"><h3>Деректерің қорғалған</h3><p>Сайтқа аты-жөніңді, телефоныңды немесе суретіңді енгізудің қажеті жоқ.</p></div></div>`},
 async catalog(){
   const list=await api('/experts');
-  app.innerHTML=`<h1>Мамандар каталогы</h1><div class="row sp" style="margin-top:0"><select id="fp" aria-label="Мамандық"><option value="">Барлық мамандық</option>${PROF.map(p=>`<option>${p}</option>`).join('')}</select>
+  app.innerHTML=`<h1>Мамандар каталогы</h1><div class="row sp" style="margin-top:0"><select id="fp" aria-label="Мамандық"><option value="">Барлық мамандық</option>${PROF.map(p=>`<option value="${p}">${p}</option>`).join('')}</select>
   <input id="fq" type="search" placeholder="Тақырып немесе ұйым бойынша іздеу" aria-label="Іздеу"></div><div class="grid sp" id="list"></div>`;
   const draw=()=>{const p=fp.value,q=fq.value.toLowerCase();
    const r=list.filter(e=>(!p||e.profession===p)&&(!q||(e.name+e.org+e.topics.join()+e.bio).toLowerCase().includes(q)));
-   document.getElementById('list').innerHTML=r.length?r.map(e=>`<article class="card"><div class="row">${badge(e.profession||'Маман')}${e.demo?badge('ТЕСТ','test'):''}</div>
+   document.getElementById('list').innerHTML=r.length?r.map(e=>`<article class="card"><div class="row">${badge(e.profession||'Маман')}${e.demo||e.test?badge('ТЕСТ','test'):''}</div>
    <h3 style="margin-top:10px">${esc(e.name)}</h3><p class="muted">${esc(e.org)}</p><p>${esc(e.bio)}</p>
    <p class="muted">${e.topics.map(esc).join(', ')}</p>${e.demo?'<p class="muted">Үлгі профильге сұраныс жіберілмейді.</p>':`<a class="btn sm" href="#/request/${e.id}">Сабаққа шақыру</a>`}</article>`).join('')
    :'<div class="card tint"><h3>Әзірге мамандар жоқ</h3><p>Маман болсаңыз, <a href="#/register">тіркеліңіз</a>: профиль әкімші тексергеннен кейін көрінеді.</p></div>'};
@@ -92,7 +92,7 @@ async expert(){
   ${r.status==='sent'?`<form data-f="accept"><input type="hidden" name="id" value="${r.id}"><label>Күнді таңдаңыз<select name="slot">${r.slots.map(s=>`<option value="${esc(s)}">${fmt(s)}</option>`).join('')}</select></label><div class="row"><button class="btn sm">Қабылдау</button><button type="button" class="btn danger sm" data-a="act" data-id="${r.id}" data-act="decline">Бас тарту</button></div></form>`:''}
   ${r.status==='confirmed'?`<button class="btn sm" data-a="act" data-id="${r.id}" data-act="complete">Кездесу өтті</button>`:''}
   ${r.status==='accepted'?'<p class="muted">Мектеп рұқсатын күтіп тұрмыз.</p>':''}</article>`).join('')}</div>`:'<div class="card tint"><p>Әзірге сұраныс жоқ.</p></div>')+
-  `<h2 class="sp">Профиль</h2><form data-f="profile"><label>Мамандық<select name="profession">${PROF.map(p=>`<option ${p===e.profession?'selected':''}>${p}</option>`).join('')}</select></label>
+  `<h2 class="sp">Профиль</h2><form data-f="profile"><label>Мамандық<select name="profession">${PROF.map(p=>`<option value="${p}" ${p===e.profession?'selected':''}>${p}</option>`).join('')}</select></label>
   <label>Ұйым<input name="org" maxlength="100" value="${esc(e.org)}"></label><label>Өзіңіз туралы (500 таңбаға дейін)<textarea name="bio" maxlength="500">${esc(e.bio)}</textarea></label>
   <label>Тақырыптар (үтір арқылы)<input name="topics" value="${esc(e.topics.join(', '))}"></label>
   <label class="chk"><input type="checkbox" name="consent" ${e.consent?'checked':''}>Профильімнің (аты, мамандығы, ұйымы, сипаттамасы) каталогта жариялануына келісемін. Email жарияланбайды.</label><button class="btn">Сақтау</button></form>`;
@@ -123,12 +123,13 @@ document.addEventListener('submit',async e=>{const h=FORMS[e.target.dataset.f];i
   try{await h(Object.fromEntries(new FormData(e.target)))}catch(x){toast(x.message,true)}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const d=b.dataset;
   try{
-   if(d.a==='out'){token=null;me=null;localStorage.removeItem('gc_token');location.hash='#/';route()}
+   if(d.a==='lang'){localStorage.setItem('gc_lang',lang==='ru'?'kk':'ru');location.reload()}
+   else if(d.a==='out'){token=null;me=null;localStorage.removeItem('gc_token');location.hash='#/';route()}
    else if(d.a==='copy'){await navigator.clipboard.writeText(d.v);toast('Сілтеме көшірілді')}
    else if(d.a==='act'){await api(`/requests/${d.id}/act`,'POST',{action:d.act});toast('Орындалды');route()}
    else if(d.a==='decide'){await api('/approval/'+d.t,'POST',{decision:d.d});toast('Шешім сақталды');route()}
    else if(d.a==='appr'){await api('/admin/expert/'+d.id,'POST',{approved:d.v==='true'});route()}
-   else if(d.a==='del'&&confirm('Профильді жою керек пе?')){await api('/admin/expert/'+d.id,'DELETE');route()}
+   else if(d.a==='del'&&confirm(tr('Профильді жою керек пе?'))){await api('/admin/expert/'+d.id,'DELETE');route()}
   }catch(x){toast(x.message,true)}});
 
 async function route(){
@@ -136,7 +137,7 @@ async function route(){
   const map={'':'home',students:'students',catalog:'catalog',login:'login',register:'register',request:'request',teacher:'teacher',expert:'expert',approve:'approve',admin:'admin'};
   const v=V[map[name]||'home'];
   try{const out=await v(arg);if(typeof out==='string')app.innerHTML=out}catch(x){app.innerHTML=`<h1>Қате</h1><p>${esc(x.message)}</p>`;if(/Кіру керек/.test(x.message)){token=null;me=null}}
-  nav();window.scrollTo(0,0);app.focus({preventScroll:true});
+  nav();localize(document.body);window.scrollTo(0,0);app.focus({preventScroll:true});
 }
 window.addEventListener('hashchange',route);
 (async()=>{if(token){try{me=(await api('/me')).user}catch{token=null;localStorage.removeItem('gc_token')}}route()})();

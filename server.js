@@ -17,11 +17,16 @@ if(!db.users.some(u=>u.role==='admin')){
   mkUser('admin','Әкімші',em,pw);save();
   console.log('Әкімші аккаунты жасалды:',em,gen?('құпия сөз: '+pw):'(құпия сөз ADMIN_PASSWORD ішінде)');
 }
+if(process.env.DEMO_ACCOUNTS==='1'&&!db.users.some(u=>u.email==='teacher@test.guestclass')){ // тест-аккаунттар: қайта қосылғанда қайта жасалады
+  mkUser('teacher','ТЕСТ: Мұғалім','teacher@test.guestclass','test-teacher-1',{school:'Тест мектебі'});
+  const te=mkUser('expert','ТЕСТ: Маман','expert@test.guestclass','test-expert-1');
+  db.experts.push({id:te.id,name:te.name,profession:'IT маманы',org:'Тест ұйымы',bio:'Сценарийді тексеруге арналған тест профилі. Нақты адам емес.',topics:['Тест тақырып'],consent:true,approved:true,test:true});save();
+}
 const J=(res,c,o)=>{res.writeHead(c,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(o))};
 const bad=(res,m,c=400)=>J(res,c,{error:m});
 const body=req=>new Promise(ok=>{let b='';req.on('data',d=>{b+=d;if(b.length>1e5)req.destroy()});req.on('end',()=>{try{ok(b?JSON.parse(b):{})}catch{ok({})}})});
 const who=req=>{const id=sessions.get(req.headers['x-token']);return db.users.find(u=>u.id===id)};
-const pubEx=e=>({id:e.id,name:e.name,profession:e.profession,org:e.org,bio:e.bio,topics:e.topics,demo:!!e.demo});
+const pubEx=e=>({id:e.id,name:e.name,profession:e.profession,org:e.org,bio:e.bio,topics:e.topics,demo:!!e.demo,test:!!e.test});
 const log=(r,s,by)=>{r.status=s;r.history.push({at:new Date().toISOString(),status:s,by})};
 const rv=(r,u)=>{const t=db.users.find(x=>x.id===r.teacherId),e=db.experts.find(x=>x.id===r.expertId);
   return {...r,approvalToken:u.role==='expert'?undefined:r.approvalToken,teacherName:t&&t.name,expertName:e&&e.name,expertProfession:e&&e.profession}};
