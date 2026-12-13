@@ -1,0 +1,1 @@
+{"name":"guest-class","version":"0.1.0","description":"Guest Class: мектеп пен жергілікті мамандарды байланыстыратын платформа (прототип)","scripts":{"start":"node server.js","seed-demo":"node scripts/seed-demo.js"},"engines":{"node":">=18"},"license":"UNLICENSED"}

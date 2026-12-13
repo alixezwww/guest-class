@@ -1,0 +1,54 @@
+{
+ "users": [
+  {
+   "id": "2ecb93a5d3eada0a",
+   "role": "admin",
+   "name": "Әкімші",
+   "email": "admin@guestclass.local",
+   "salt": "1b2b48079df765ca",
+   "hash": "46148c479d87ce3ddefb57dc3a90fbaea68ddbf97e8025ced17b2d2cecff0dbb"
+  }
+ ],
+ "experts": [
+  {
+   "id": "demo0",
+   "demo": true,
+   "name": "Үлгі профиль: IT маманы",
+   "profession": "IT маманы",
+   "org": "Мысал ұйым",
+   "bio": "Бұл тек интерфейсті көрсету үшін жасалған үлгі. Нақты адам емес.",
+   "topics": [
+    "Мысал тақырып"
+   ],
+   "consent": true,
+   "approved": true
+  },
+  {
+   "id": "demo1",
+   "demo": true,
+   "name": "Үлгі профиль: Инженер",
+   "profession": "Инженер",
+   "org": "Мысал ұйым",
+   "bio": "Бұл тек интерфейсті көрсету үшін жасалған үлгі. Нақты адам емес.",
+   "topics": [
+    "Мысал тақырып"
+   ],
+   "consent": true,
+   "approved": true
+  },
+  {
+   "id": "demo2",
+   "demo": true,
+   "name": "Үлгі профиль: Дәрігер",
+   "profession": "Дәрігер",
+   "org": "Мысал ұйым",
+   "bio": "Бұл тек интерфейсті көрсету үшін жасалған үлгі. Нақты адам емес.",
+   "topics": [
+    "Мысал тақырып"
+   ],
+   "consent": true,
+   "approved": true
+  }
+ ],
+ "requests": []
+}
